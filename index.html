@@ -1,0 +1,176 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Оюунбатын төрсөн өдрийн карт</title>
+<meta name="claude:search" content="Гурван хэмжээст театр хэлбэртэй, гарын үсэг зурдаг төрсөн өдрийн цахим карт. Картыг нээж, дотор талын хуудсан дээр зурж эсвэл бичиж ерөөл үлдээнэ. Шөнийн театрын тайз мэт бараан, алтлаг өнгөтэй. A signable pop-up birthday e-card in Mongolian.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yeseva+One&family=Oswald:wght@400;500;600;700&family=Comfortaa:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@1,500&family=Caveat&family=Bad+Script&family=Pangolin&family=Kurale&family=Lobster&family=Yanone+Kaffeesatz:wght@400;700&display=swap">
+<style>
+html{background:#0d0b14;height:100%}
+/* One look: a theatre at night. Layout: full-bleed stage (canvas) with a small dock of controls at the bottom. */
+:root{color-scheme:dark;--night:#0d0b14;--panel:#191630;--panel2:#231f42;--line:#3a3566;--cream:#f6ead0;--gold:#e9c46a;--red:#c2283a;--ink:#1b2550;--muted:#b9b2d6;
+  --display:"Yeseva One",Georgia,serif;--ui:"Comfortaa","Trebuchet MS",system-ui,sans-serif}
+html,body{height:100%}
+body{margin:0;background:var(--night);color:var(--cream);font:500 15px/1.35 var(--ui);overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+button:focus-visible,textarea:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+#gl,#ink,#ui{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#ink{pointer-events:none;mix-blend-mode:multiply;z-index:2}
+#ui{z-index:3}
+body.flat #gl{display:none} body.flat #ink{mix-blend-mode:normal}
+#ta{position:fixed;left:0;top:0;z-index:4;transform-origin:0 0;margin:0;border:0;padding:4px 5px;background:rgba(255,255,255,.35);outline:1.5px dashed #2f6fed;outline-offset:0;resize:none;overflow:hidden;-webkit-user-select:text;user-select:text;box-sizing:border-box;border-radius:3px;caret-color:#2f6fed}
+/* loading */
+#loading{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:radial-gradient(120% 90% at 50% 40%,var(--load1,#2a1030) 0%,var(--load2,#0d0b14) 70%);transition:opacity .8s}
+#loading.gone{opacity:0;pointer-events:none}
+#loading div{text-align:center;padding:0 24px}
+#loading h1{font:400 clamp(26px,5vw,44px)/1.1 var(--display);color:var(--gold);letter-spacing:.06em;margin:0 0 14px}
+#loading p{margin:0;color:var(--muted);letter-spacing:.14em;text-transform:uppercase;font-size:12px}
+#loading i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--gold);margin:22px 6px 0;animation:bulb 1.2s infinite}
+#loading i:nth-child(2){animation-delay:.2s}#loading i:nth-child(3){animation-delay:.4s}
+@keyframes bulb{0%,100%{opacity:.25;box-shadow:none}50%{opacity:1;box-shadow:0 0 14px 3px rgba(233,196,106,.7)}}
+/* top */
+#top{position:fixed;z-index:6;top:env(safe-area-inset-top,0px);left:0;right:0;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px max(14px,env(safe-area-inset-right,0px)) 0 max(14px,env(safe-area-inset-left,0px));pointer-events:none}
+#top>*{pointer-events:auto}
+#status{font-size:13px;color:var(--muted);background:rgba(13,11,20,.6);padding:5px 10px;border-radius:99px;min-height:18px}
+#status:empty{visibility:hidden}
+#top:not(.signing) #status{visibility:hidden}
+.pill{background:var(--pill,rgba(25,22,48,.82));border:1px solid var(--line);border-radius:99px;padding:8px 14px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-size:14px;display:inline-flex;align-items:center;gap:8px}
+.pill:hover{background:var(--panel2)}
+#how b{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--gold);color:#1b1630;font:600 12px/1 var(--ui)}
+/* dock */
+#dock{position:fixed;z-index:6;left:0;right:0;bottom:env(safe-area-inset-bottom,0px);display:flex;flex-direction:column;align-items:center;gap:10px;padding:0 max(16px,env(safe-area-inset-right,0px)) 18px max(16px,env(safe-area-inset-left,0px));pointer-events:none}
+#dock>*{pointer-events:auto}
+.btns{display:flex;flex-wrap:nowrap;justify-content:center;gap:8px;white-space:nowrap}
+.cta{font:400 17px/1 var(--display);letter-spacing:.07em;padding:14px 26px 13px;border-radius:99px;background:linear-gradient(var(--cta1,#f3d27c),var(--cta2,#d9a441));color:var(--ctaInk,#2a1606);box-shadow:0 6px 22px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.6)}
+.cta:hover:not(:disabled){filter:brightness(1.07)}
+.sec{padding:12px 20px;border-radius:99px;background:var(--pill,rgba(25,22,48,.82));border:1px solid var(--line);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.sec:hover:not(:disabled){background:var(--panel2)}
+#count{font-size:13px;color:var(--cream);background:var(--pill,rgba(25,22,48,.9));border:1px solid var(--line);border-radius:99px;padding:5px 12px}
+.pager{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-variant-numeric:tabular-nums}
+#cpager{background:var(--pill,rgba(25,22,48,.82));border:1px solid var(--line);border-radius:99px;padding:2px 6px}
+.icon{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:10px}
+.icon:hover:not(:disabled){background:rgba(255,255,255,.1)}
+#notice,#preview{max-width:min(560px,100%);background:var(--pill,rgba(25,22,48,.92));border:1px solid var(--line);border-radius:14px;padding:10px 12px 10px 14px;display:flex;gap:10px;align-items:flex-start;font-size:14px;box-shadow:0 8px 30px rgba(0,0,0,.45)}
+#notice p,#preview p{margin:0;flex:1;min-width:0}
+#notice button,#preview button{color:var(--gold);white-space:nowrap;padding:1px 4px;text-decoration:underline;text-underline-offset:3px}
+#preview{border-color:var(--gold)}
+/* sign toolbar */
+#hint{position:fixed;z-index:6;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + var(--barh,120px) + 10px);max-width:calc(100% - 32px);background:rgba(13,11,20,.72);color:var(--cream);padding:6px 12px;border-radius:99px;font-size:13px;text-align:center;pointer-events:none}
+#bar{position:fixed;z-index:7;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 12px);width:min(880px,calc(100% - 20px));background:var(--pill,rgba(25,22,48,.95));border:1px solid var(--line);border-radius:16px;padding:8px;box-shadow:0 10px 40px rgba(0,0,0,.55);display:flex;flex-direction:column;gap:6px;box-sizing:border-box}
+#bar.typing{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 6px);background:#191630}
+#bar.typing #b-undo,#bar.typing #b-redo,#bar.typing #b-del,#bar.typing .pager,#bar.typing #b-fit{display:none}
+#bar.typing .inks button{width:26px;height:26px}
+#bar .row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+#bar .grow{flex:1}
+#bar .seg{display:inline-flex;background:rgba(0,0,0,.28);border-radius:11px;padding:3px;gap:2px}
+#bar .seg button{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border-radius:9px;font-size:14px}
+#bar .seg button.on{background:var(--cream);color:#1b1630}
+#bar .primary{padding:10px 16px;border-radius:11px;background:linear-gradient(var(--cta1,#f3d27c),var(--cta2,#d9a441));color:var(--ctaInk,#2a1606);font-weight:600}
+#bar .ghost{padding:8px 12px;border-radius:10px;border:1px solid var(--line)}
+#bar.readonly .seg,#bar.readonly #b-undo,#bar.readonly #b-redo,#bar.readonly #b-del{display:none}
+#bar .sub{padding-top:6px;border-top:1px solid var(--line)}
+.inks{display:inline-flex;gap:5px;flex-wrap:wrap}
+.inks button{width:28px;height:28px;border-radius:50%;background:var(--c);border:2px solid rgba(255,255,255,.25)}
+.inks button.metal{background:linear-gradient(135deg,var(--c),#fff 48%,var(--c) 62%)}
+.inks button.on{border-color:#fff;box-shadow:0 0 0 2px var(--gold)}
+.sizes{display:inline-flex;gap:2px;background:rgba(0,0,0,.28);border-radius:10px;padding:3px}
+.sizes button{width:34px;height:30px;display:grid;place-items:center;border-radius:8px}
+.sizes button i{display:block;border-radius:50%;background:var(--cream)}
+.sizes button.on{background:rgba(255,255,255,.18)}
+.fontbtn{display:inline-flex;align-items:center;justify-content:space-between;gap:10px;min-width:170px;height:38px;padding:0 12px;border-radius:10px;background:var(--cream);color:#1b1630;white-space:nowrap}
+.fontbtn i{font-style:normal;font-size:12px;opacity:.6}
+.fonts{position:absolute;left:8px;right:8px;bottom:calc(100% + 8px);background:var(--cream);color:#1b1630;border-radius:14px;padding:8px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;box-shadow:0 10px 40px rgba(0,0,0,.6);max-height:min(60vh,430px);overflow:auto}
+#bar.typing .fonts{bottom:auto;top:calc(100% + 8px)}
+.fonts button{display:flex;align-items:center;justify-content:space-between;gap:10px;height:46px;padding:0 12px;border-radius:9px;text-align:left;white-space:nowrap;overflow:hidden;line-height:1}
+.fonts button small{font:500 11px/1 var(--ui);letter-spacing:.04em;color:#6a6488;overflow:hidden;text-overflow:ellipsis}
+.fonts button:hover{background:rgba(27,37,80,.08)}
+.fonts button.on{background:#1b2550;color:var(--cream)} .fonts button.on small{color:#b9b2d6}
+#tip{position:fixed;z-index:8;background:#fff;color:#1b1630;padding:5px 10px;border-radius:8px;font-size:13px;box-shadow:0 4px 16px rgba(0,0,0,.4);pointer-events:none;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#toast{position:fixed;z-index:30;left:50%;top:calc(env(safe-area-inset-top,0px) + 58px);transform:translateX(-50%);background:var(--cream);color:#1b1630;padding:10px 16px;border-radius:12px;max-width:min(460px,calc(100% - 32px));font-size:14px;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+/* how signing works */
+#panel{position:fixed;inset:0;z-index:15;background:rgba(6,5,12,.6);display:grid;place-items:center;padding:16px max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px));-webkit-user-select:text;user-select:text}
+#panel section{width:min(520px,100%);max-height:100%;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px 22px 18px;box-shadow:0 20px 70px rgba(0,0,0,.7);box-sizing:border-box}
+#panel h2{font:400 24px/1.1 var(--display);color:var(--gold);letter-spacing:.05em;margin:0 0 14px;text-wrap:balance}
+#panel h3{font:600 12px/1 var(--ui);letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin:18px 0 8px}
+#panel ol{margin:0;padding-left:20px;display:grid;gap:9px} #panel p{margin:0 0 10px}
+#panel .close{float:right;margin:-6px -6px 0 8px}
+#how-as,.chips{display:flex;flex-wrap:wrap;gap:6px}
+#how-as button,.chips button{padding:8px 12px;border-radius:99px;border:1px solid var(--line);font-size:13px}
+#how-as button.on,.chips button.on{background:var(--cream);color:#1b1630;border-color:var(--cream)}
+#picker{position:fixed;inset:0;z-index:25;display:grid;place-items:center;padding:16px max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px));background:rgba(6,5,12,.5)}
+#picker section{width:min(520px,100%);max-height:100%;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;box-sizing:border-box;box-shadow:0 20px 70px rgba(0,0,0,.7)}
+#picker h2{font:400 24px/1.1 var(--display);color:var(--gold);letter-spacing:.05em;margin:0 0 8px}
+#picker p{margin:0 0 14px;color:var(--muted)}
+#picker-list{display:grid;gap:8px}
+#picker-list button{display:flex;align-items:center;gap:14px;text-align:left;padding:8px 14px 8px 8px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04)}
+#picker-list button:hover{background:var(--panel2);border-color:var(--gold)}
+#picker-list b{font:400 18px/1.2 var(--display);letter-spacing:.04em;color:var(--cream)}
+#picker-list span{font-size:13px;color:var(--muted)}
+#picker-list img{width:116px;height:72px;object-fit:cover;border-radius:8px;flex:none;background:#2a2648}
+#picker-list div{display:flex;flex-direction:column;gap:3px;min-width:0}
+#picker{background:#0d0b14}
+#namebox{position:fixed;inset:0;z-index:26;display:grid;place-items:center;padding:16px;background:rgba(6,5,12,.6)}
+#namebox form{width:min(420px,100%);background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;box-sizing:border-box;box-shadow:0 20px 70px rgba(0,0,0,.7);-webkit-user-select:text;user-select:text}
+#namebox h2{font:400 24px/1.1 var(--display);color:var(--gold);letter-spacing:.05em;margin:0 0 8px}
+#namebox p{margin:0 0 14px;color:var(--muted)}
+#namebox input{width:100%;box-sizing:border-box;font:500 16px var(--ui);padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:#fff;color:#1b1630;margin-bottom:14px}
+#namebox .row{display:flex;gap:8px;justify-content:flex-end}
+#flatcard{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:24px}
+#flatcard h1{font:400 clamp(30px,7vw,60px)/1.05 var(--display);color:var(--gold);margin:0 0 10px}
+@media (max-width:560px){
+  #bar .seg button span{display:none} #bar .seg button{padding:8px 12px} .fontbtn{min-width:140px}
+  #bar .primary{padding:10px 12px} .cta{font-size:15px;padding:13px 16px 12px} .sec{padding:12px 14px;font-size:14px}
+  #how span{display:none} #how{padding:8px}
+  .fonts button small{display:none} .fonts button{height:44px}
+}
+@media (prefers-reduced-motion:reduce){#loading i{animation:none;opacity:.8}#loading{transition:none}}
+</style>
+<canvas id="gl" aria-label="Ширээн дээрх гурван хэмжээст төрсөн өдрийн карт"></canvas>
+<canvas id="ink" hidden></canvas>
+<canvas id="ui" hidden></canvas>
+<textarea id="ta" hidden spellcheck="false" autocapitalize="sentences" autocomplete="off" aria-label="Таны тэмдэглэл" maxlength="400"></textarea>
+<div id="flatcard" hidden><div><h1>Төрсөн өдрийн мэнд</h1><p>Энэ төхөөрөмж 3D картыг харуулж чадахгүй ч та тэмдэглэлүүдийг уншиж, гарын үсгээ зурж болно.</p></div></div>
+<div id="top">
+  <span id="status" role="status"></span>
+  <button id="how" class="pill" aria-haspopup="dialog"><b>?</b><span>Гарын үсэг хэрхэн зурах вэ</span></button>
+</div>
+<div id="dock">
+  <div id="preview" hidden><p id="preview-text"></p><button id="preview-x">Урьдчилан харахыг зогсоох</button></div>
+  <div id="notice" hidden><p id="notice-text"></p><button id="notice-how">Хэрхэн ажилладаг вэ</button><button id="notice-x" aria-label="Хаах">Хаах</button></div>
+  <span id="count" hidden></span>
+  <div class="pager" id="cpager" hidden><button id="cp-prev" class="icon" aria-label="Өмнөх хуудас"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6l-6 6 6 6"/></svg></button><span id="cp-label">Хуудас 1</span><button id="cp-next" class="icon" aria-label="Дараах хуудас"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6l6 6-6 6"/></svg></button></div>
+  <div class="btns">
+    <button id="b-open" class="cta">Картыг нээх</button>
+    <button id="b-sign" class="cta" hidden>Картад гарын үсэг зурах</button>
+    <button id="b-encore" class="sec" hidden>Дахин</button>
+    <button id="b-close" class="sec" hidden>Хаах</button>
+  </div>
+</div>
+<div id="hint" hidden role="status"></div>
+<div id="bar" hidden></div>
+<div id="tip" hidden></div>
+<div id="toast" hidden role="status"></div>
+<div id="panel" hidden role="dialog" aria-modal="true" aria-labelledby="how-title">
+  <section>
+    <button id="panel-x" class="icon close" aria-label="Хаах"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <h2 id="how-title">Гарын үсэг хэрхэн зурах вэ</h2>
+    <ol>
+      <li>Картыг нээгээд «Картад гарын үсэг зурах»-ыг сонгоно. Зурах эсвэл бичээд, тэмдэглэлээ зөөх, хэмжээг өөрчлөх, эргүүлэх боломжтой. Автоматаар хадгалагдах бөгөөд дараа нь засаж болно.</li>
+      <li>Энэ холбоосоор орсон хүн бүр бүх тэмдэглэлийг харна. Хэн үлдээснийг харахын тулд тэмдэглэл дээр хулганаа аваачих эсвэл товшино уу.</li>
+      <li>Анх гарын үсэг зурахдаа нэрээ оруулна. Тэмдэглэлээ зөвхөн тухайн төхөөрөмж, хөтчөөсөө засаж болно.</li>
+    </ol>
+    <div id="how-owner" hidden>
+      <h3>Эзэмшигчийн хувьд танд</h3>
+      <p>Та эзэмшигчийн түлхүүртэй холбоосоор орсон тул аливаа тэмдэглэлийг сонгоод устгаж, картын загварыг сольж болно.</p>
+      <p>Үйл явдал:</p>
+      <div id="how-occ" class="chips"></div>
+      <div id="how-as" hidden><button data-as="me">Өөрөө</button><button data-as="signer">Хувь нэмэр оруулагч</button><button data-as="viewer">Зөвхөн үзэх</button><button data-as="outside">Байгууллагаас гадуурх</button><button data-as="signedout">Нэвтрээгүй</button></div>
+    </div>
+  </section>
+</div>
+<div id="picker" hidden role="dialog" aria-modal="true" aria-labelledby="picker-title"><section><h2 id="picker-title">Ямар үйл явдал вэ?</h2><p>Энэ картад загвар сонгоно уу. Нээсэн хүн бүр ижил загварыг харах бөгөөд дараа нь «Гарын үсэг хэрхэн зурах вэ» хэсгээс өөрчилж болно.</p><div id="picker-list"></div></section></div>
+<div id="loading"><div><h1>Танд зориулсан карт</h1><p>Тайзыг бэлдэж байна</p><span><i></i><i></i><i></i></span></div></div>
+<div id="namebox" hidden role="dialog" aria-modal="true" aria-labelledby="namebox-t"><form><h2 id="namebox-t">Таны нэр</h2><p>Гарын үсэг дээр чинь энэ нэр харагдана.</p><input id="namebox-i" maxlength="60" autocomplete="name" required placeholder="Жишээ нь: Бат"><div class="row"><button type="button" class="sec" id="namebox-x">Болих</button><button class="cta">Үргэлжлүүлэх</button></div></form></div>
+<script src="shim.js"></script>
+<script src="app.js"></script>
+
+</body></html>
