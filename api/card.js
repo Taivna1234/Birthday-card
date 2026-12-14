@@ -1,13 +1,26 @@
 // Stores the card's notes in Upstash Redis (Vercel Marketplace: Storage → Upstash for Redis).
 const crypto = require("crypto");
 
+const { createClient } = require("redis");
+
+const REDIS_URL = process.env.REDIS_URL;
 const URL_ = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
 const TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
 const OWNER = process.env.OWNER_KEY || "";
 const DESIGNS = ["birthday", "farewell", "anniversary", "baby"];
 const MAX_NOTES = 500, MAX_ITEMS = 6, MAX_BYTES = 60000;
 
+// Works with a plain REDIS_URL (Vercel Marketplace Redis) or an Upstash REST URL + token.
+let client = null;
+async function tcp() {
+  if (client && client.isOpen) return client;
+  client = createClient({ url: REDIS_URL, socket: { connectTimeout: 8000 } });
+  client.on("error", e => console.error("redis", e && e.message));
+  await client.connect();
+  return client;
+}
 async function redis(...cmd) {
+  if (REDIS_URL) return (await tcp()).sendCommand(cmd.map(String));
   const r = await fetch(URL_, { method: "POST", headers: { Authorization: "Bearer " + TOKEN }, body: JSON.stringify(cmd) });
   const j = await r.json();
   if (j.error) throw new Error(j.error);
@@ -22,7 +35,7 @@ const fail = (res, status, code, error) => res.status(status).json({ code, error
 
 module.exports = async (req, res) => {
   res.setHeader("Cache-Control", "no-store");
-  if (!URL_ || !TOKEN) return fail(res, 500, "unavailable", "Storage is not connected. Add Upstash for Redis in Vercel → Storage.");
+  if (!REDIS_URL && !(URL_ && TOKEN)) return fail(res, 500, "unavailable", "Storage is not connected. Add a Redis database in Vercel → Storage.");
   try {
     if (req.method === "GET") {
       const [flat, design] = await Promise.all([redis("HGETALL", "card:notes"), redis("GET", "card:design")]);
