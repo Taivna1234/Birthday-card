@@ -80,6 +80,7 @@
     isOwner, canEdit: isOwner,
     async profiles(ids) { try { await fetchAll(3000); } catch {} const o = {}; for (const i of ids) o[i] = { name: i === uid ? (myName() || names[i] || "") : (names[i] || "") }; return o; }
   };
+  window.__cardName = u => (u ? names[u] || "" : myName());
   window.claude = { use: async n => (n === "db" ? db : n === "user" ? user : null) };
 
   // Ask for a name the first time someone signs.

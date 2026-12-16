@@ -7,7 +7,7 @@ const REDIS_URL = process.env.REDIS_URL;
 const URL_ = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
 const TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
 const OWNER = process.env.OWNER_KEY || "";
-const DESIGNS = ["birthday", "farewell", "anniversary", "baby"];
+const DESIGNS = ["birthday"];
 const MAX_NOTES = 500, MAX_ITEMS = 6, MAX_BYTES = 60000;
 
 // Works with a plain REDIS_URL (Vercel Marketplace Redis) or an Upstash REST URL + token.
